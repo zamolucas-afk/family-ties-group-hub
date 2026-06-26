@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Ties Group Hub</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#0f1117;--surface:#181c27;--surface2:#1f2436;--border:#2a3045;
+  --accent:#00c896;--accent-dim:rgba(0,200,150,0.12);
+  --amber:#f5a623;--amber-dim:rgba(245,166,35,0.12);
+  --red:#ff5c5c;--red-dim:rgba(255,92,92,0.12);
+  --blue:#4a9eff;--blue-dim:rgba(74,158,255,0.12);
+  --purple:#b07fff;--purple-dim:rgba(176,127,255,0.12);
+  --pink:#ff7eb3;--pink-dim:rgba(255,126,179,0.12);
+  --orange:#ff9d4a;--orange-dim:rgba(255,157,74,0.12);
+  --wa:#25d366;--wa-dim:rgba(37,211,102,0.12);
+  --text:#e8eaf0;--text-dim:#7a839a;--text-faint:#454d63;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+  --radius:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh;}
+
+/* HEADER */
+.header{background:var(--surface);border-bottom:2px solid var(--wa);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.header-left{display:flex;align-items:center;gap:12px;}
+.wa-logo{width:32px;height:32px;background:var(--wa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:0 0 14px rgba(37,211,102,0.4);}
+.header-info h1{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:0.04em;color:var(--text);}
+.header-info .subtitle{font-family:var(--mono);font-size:10px;color:var(--wa);letter-spacing:0.06em;margin-top:1px;}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.header-date{font-family:var(--mono);font-size:11px;color:var(--text-dim);}
+.btn-hdr{background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:5px 11px;border-radius:4px;font-family:var(--mono);font-size:10px;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.btn-hdr:hover{border-color:var(--wa);color:var(--wa);background:var(--wa-dim);}
+.btn-hdr.active-user{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+
+/* ADMIN BADGE */
+.admin-chip{font-family:var(--mono);font-size:9px;background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber);border-radius:3px;padding:2px 6px;text-transform:uppercase;letter-spacing:0.08em;}
+
+/* WHO AM I BAR */
+.whoami-bar{background:var(--surface2);border-bottom:1px solid var(--border);padding:8px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.whoami-label{font-family:var(--mono);font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;}
+.member-pill{font-family:var(--mono);font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;transition:all 0.15s;}
+.member-pill:hover{border-color:var(--accent);color:var(--accent);}
+.member-pill.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+.member-pill.admin{border-color:var(--amber);}
+.member-pill.admin.active{border-color:var(--amber);color:var(--amber);background:var(--amber-dim);}
+
+/* STATS BAR */
+.stats-bar{display:flex;gap:1px;background:var(--border);border-bottom:1px solid var(--border);overflow-x:auto;}
+.stat{flex:1;min-width:80px;background:var(--surface);padding:8px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:background 0.15s;}
+.stat:hover{background:var(--surface2);}
+.stat-num{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--accent);}
+.stat-num.pink{color:var(--pink);}
+.stat-num.amber{color:var(--amber);}
+.stat-num.purple{color:var(--purple);}
+.stat-num.wa{color:var(--wa);}
+.stat-label{font-size:9px;color:var(--text-dim);line-height:1.3;text-transform:uppercase;letter-spacing:0.06em;}
+
+/* TAB NAV */
+.tab-nav{display:flex;gap:1px;background:var(--border);border-bottom:1px solid var(--border);overflow-x:auto;}
+.tab-btn{background:var(--surface);border:none;color:var(--text-dim);padding:10px 18px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;cursor:pointer;transition:all 0.15s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.tab-btn:hover{color:var(--text);background:var(--surface2);}
+.tab-btn.active{color:var(--accent);border-bottom:2px solid var(--accent);background:var(--surface2);}
+.tab-dot{width:6px;height:6px;border-radius:50%;}
+
+.tab-content{display:none;padding:20px;}
+.tab-content.active{display:block;}
+
+/* PANEL */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.panel-title{font-family:var(--mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-dim);display:flex;align-items:center;gap:8px;}
+.panel-title-dot{width:7px;height:7px;border-radius:50%;}
+.panel-actions{display:flex;gap:6px;align-items:center;}
+
+/* BUTTONS */
+.btn-add{background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:5px 12px;border-radius:4px;font-family:var(--mono);font-size:11px;cursor:pointer;transition:all 0.15s;}
+.btn-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+.btn-sm{background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:3px 8px;border-radius:3px;font-family:var(--mono);font-size:10px;cursor:pointer;transition:all 0.15s;}
+.btn-sm:hover{border-color:var(--text-dim);color:var(--text);}
+.btn-sm.edit:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-dim);}
+.btn-sm.del:hover{border-color:var(--red);color:var(--red);background:var(--red-dim);}
+.btn-wa{background:var(--wa);border:1px solid var(--wa);color:#000;padding:5px 12px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.btn-wa:hover{opacity:0.85;}
+.btn-wa-sm{background:transparent;border:1px solid var(--wa);color:var(--wa);padding:3px 8px;border-radius:3px;font-family:var(--mono);font-size:10px;cursor:pointer;transition:all 0.15s;}
+.btn-wa-sm:hover{background:var(--wa-dim);}
+
+/* BIRTHDAY CARDS */
+.bday-list{display:flex;flex-direction:column;gap:6px;}
+.bday-item{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 14px;display:flex;align-items:center;gap:12px;animation:slideIn 0.2s ease;transition:border-color 0.15s;}
+.bday-item:hover{border-color:var(--text-faint);}
+.bday-item.upcoming-soon{border-color:var(--pink);background:var(--pink-dim);}
+.bday-item.today-bday{border-color:var(--amber);background:var(--amber-dim);}
+.bday-countdown{font-family:var(--mono);font-size:11px;text-align:center;min-width:48px;flex-shrink:0;}
+.bday-countdown .days-num{font-size:18px;font-weight:600;display:block;line-height:1;color:var(--pink);}
+.bday-countdown .days-label{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;}
+.bday-countdown.today-lbl .days-num{color:var(--amber);}
+.bday-info{flex:1;}
+.bday-name{font-size:13px;font-weight:500;color:var(--text);}
+.bday-date-line{font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:2px;}
+.bday-age{font-family:var(--mono);font-size:10px;color:var(--purple);}
+.bday-relation{font-size:10px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-family:var(--mono);}
+.bday-added-by{font-size:9px;color:var(--text-faint);font-family:var(--mono);padding:1px 4px;}
+.bday-actions{display:flex;flex-direction:column;gap:3px;margin-left:4px;}
+.section-divider{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-faint);padding:8px 0 6px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+
+/* CALENDAR */
+.cal-grid-header{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;}
+.cal-grid-header span{font-family:var(--mono);font-size:9px;text-align:center;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.05em;padding:4px 0;}
+.cal-month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.cal-month-title{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--text);}
+.cal-nav-btn{background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:4px 10px;border-radius:4px;font-family:var(--mono);font-size:11px;cursor:pointer;transition:all 0.15s;}
+.cal-nav-btn:hover{border-color:var(--purple);color:var(--purple);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:16px;}
+.cal-cell{min-height:52px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:4px;cursor:pointer;transition:all 0.15s;position:relative;}
+.cal-cell:hover{border-color:var(--purple);}
+.cal-cell.other-month{opacity:0.3;}
+.cal-cell.today-cell{border-color:var(--amber);background:var(--amber-dim);}
+.cal-cell.has-event{border-color:var(--purple);}
+.cal-cell.has-bday{border-color:var(--pink);}
+.cal-cell.has-event.has-bday{border-color:var(--pink);background:rgba(176,127,255,0.05);}
+.cal-day-num{font-family:var(--mono);font-size:10px;color:var(--text-dim);font-weight:600;}
+.cal-cell.today-cell .cal-day-num{color:var(--amber);}
+.cal-dot-row{display:flex;gap:2px;margin-top:2px;flex-wrap:wrap;}
+.cal-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.cal-dot.event{background:var(--purple);}
+.cal-dot.bday{background:var(--pink);}
+.cal-event-label{font-size:9px;color:var(--purple);line-height:1.2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-bday-label{font-size:9px;color:var(--pink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* UPCOMING LIST */
+.cal-item{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 14px;display:flex;align-items:flex-start;gap:12px;animation:slideIn 0.2s ease;transition:border-color 0.15s;margin-bottom:6px;}
+.cal-item:hover{border-color:var(--text-faint);}
+.cal-item.cal-today{border-color:var(--amber);}
+.cal-item.cal-soon{border-color:var(--purple);}
+.cal-item.cal-bday-item{border-color:var(--pink);}
+.cal-date-block{text-align:center;min-width:44px;flex-shrink:0;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:5px 6px;}
+.cal-date-block .cal-day{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--purple);line-height:1;}
+.cal-date-block .cal-mon{font-family:var(--mono);font-size:9px;text-transform:uppercase;color:var(--text-dim);letter-spacing:0.06em;}
+.cal-item.cal-bday-item .cal-date-block .cal-day{color:var(--pink);}
+.cal-body{flex:1;}
+.cal-title{font-size:13px;font-weight:500;color:var(--text);}
+.cal-meta{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;}
+.cal-note{font-size:11px;color:var(--text-dim);margin-top:3px;line-height:1.4;}
+.days-away{font-family:var(--mono);font-size:10px;color:var(--text-dim);}
+.days-away.today{color:var(--amber);}
+.days-away.soon{color:var(--purple);}
+.cal-type-tag{font-size:10px;background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple);border-radius:3px;padding:1px 5px;font-family:var(--mono);}
+.cal-type-tag.bday-tag{background:var(--pink-dim);color:var(--pink);border-color:var(--pink);}
+.added-by-tag{font-size:9px;color:var(--text-faint);font-family:var(--mono);padding:1px 4px;}
+
+/* FILTER TABS */
+.filter-tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap;}
+.filter-tab{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;transition:all 0.15s;}
+.filter-tab.active,.filter-tab:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+
+/* WA SHARE PREVIEW */
+.wa-preview-box{background:#0b1e12;border:1px solid var(--wa);border-radius:8px;padding:16px;margin-top:12px;font-size:12px;line-height:1.7;color:#e8f5e9;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);}
+.wa-preview-label{font-family:var(--mono);font-size:9px;color:var(--wa);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.wa-preview-label::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--wa);display:inline-block;}
+
+/* MEMBERS */
+.members-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.member-card{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;animation:slideIn 0.2s ease;transition:border-color 0.15s;position:relative;}
+.member-card:hover{border-color:var(--text-faint);}
+.member-card.admin-card{border-color:var(--amber);}
+.member-avatar{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:8px;}
+.member-name-row{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.member-name{font-size:13px;font-weight:500;color:var(--text);}
+.member-dob{font-family:var(--mono);font-size:10px;color:var(--text-dim);}
+.member-next{font-family:var(--mono);font-size:10px;color:var(--pink);margin-top:3px;}
+.member-actions{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:3px;}
+
+/* SCROLL */
+.panel-scroll{max-height:480px;overflow-y:auto;}
+.panel-scroll::-webkit-scrollbar{width:4px;}
+.panel-scroll::-webkit-scrollbar-track{background:transparent;}
+.panel-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* EMPTY */
+.empty{text-align:center;padding:28px 20px;color:var(--text-faint);font-family:var(--mono);font-size:12px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px;width:100%;max-width:460px;animation:modalIn 0.2s ease;max-height:90vh;overflow-y:auto;}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal h3{font-family:var(--mono);font-size:12px;color:var(--text);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.08em;}
+.form-group{margin-bottom:12px;}
+.form-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim);display:block;margin-bottom:4px;}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:var(--sans);font-size:13px;padding:8px 10px;outline:none;transition:border-color 0.15s;}
+.form-textarea{resize:vertical;min-height:70px;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);}
+.form-select option{background:var(--surface2);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+.btn-cancel{background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:8px 16px;border-radius:5px;font-family:var(--mono);font-size:12px;cursor:pointer;transition:all 0.15s;}
+.btn-cancel:hover{border-color:var(--text-dim);color:var(--text);}
+.btn-save{background:var(--accent);border:1px solid var(--accent);color:#000;padding:8px 20px;border-radius:5px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;}
+.btn-save:hover{opacity:0.85;}
+
+/* CONFIRM */
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:300;align-items:center;justify-content:center;padding:16px;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:var(--surface);border:1px solid var(--red);border-radius:10px;padding:24px;width:100%;max-width:340px;text-align:center;}
+.confirm-box h4{font-family:var(--mono);font-size:13px;color:var(--red);margin-bottom:10px;text-transform:uppercase;}
+.confirm-box p{font-size:13px;color:var(--text-dim);margin-bottom:20px;line-height:1.5;}
+.confirm-actions{display:flex;gap:8px;justify-content:center;}
+.btn-confirm-del{background:var(--red);border:1px solid var(--red);color:#fff;padding:8px 20px;border-radius:5px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;}
+.btn-confirm-del:hover{opacity:0.85;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:20px;background:var(--surface);border:1px solid var(--wa);color:var(--wa);padding:10px 18px;border-radius:6px;font-family:var(--mono);font-size:12px;z-index:500;animation:toastIn 0.25s ease;display:none;}
+.toast.show{display:block;}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ANNOUNCEMENT BANNER */
+.announce-banner{background:var(--amber-dim);border:1px solid var(--amber);border-radius:6px;padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--amber);}
+.announce-icon{font-size:18px;flex-shrink:0;}
+
+/* PULSE */
+.logo-dot{width:10px;height:10px;border-radius:50%;background:var(--wa);box-shadow:0 0 10px var(--wa);animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes slideIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* UPCOMING SECTION LABEL */
+.upcoming-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:0.12em;color:var(--wa);padding:6px 0 4px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+
+/* BADGE */
+.badge{font-family:var(--mono);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;padding:2px 6px;border-radius:3px;}
+
+/* 2-col layout for bday+events side by side on large screens */
+.dual-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:860px){.dual-col{grid-template-columns:1fr;}}
+
+@media(max-width:600px){
+  .header-right{gap:5px;}
+  .btn-hdr{padding:3px 8px;font-size:9px;}
+  .form-row,.form-row-3{grid-template-columns:1fr;}
+  .members-grid{grid-template-columns:1fr;}
+  .cal-event-label,.cal-bday-label{display:none;}
+  .wa-logo{width:26px;height:26px;font-size:14px;}
+  .header-info h1{font-size:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" style="position:fixed;inset:0;background:#0f1117;display:flex;align-items:center;justify-content:center;z-index:1000;flex-direction:column;gap:16px;">
+  <div class="logo-dot" style="width:24px;height:24px;"></div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#7a839a;letter-spacing:0.06em;">LOADING FAMILY DATA...</div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-dot"></div>
+    <div class="wa-logo">📱</div>
+    <div class="header-info">
+      <h1>FAMILY TIES GROUP HUB</h1>
+      <div class="subtitle">Birthdays + Events + WhatsApp Sharing</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="header-date" id="headerDate"></span>
+    <button class="btn-hdr" onclick="exportData()">Export JSON</button>
+    <button class="btn-hdr" onclick="document.getElementById('importFile').click()">Import JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</div>
+
+<!-- WHO AM I -->
+<div class="whoami-bar">
+  <span class="whoami-label">You are:</span>
+  <div id="memberPills"></div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat" onclick="switchTab('birthdays')"><span class="stat-num pink" id="statBdays30">0</span><span class="stat-label">Birthdays<br>30 Days</span></div>
+  <div class="stat" onclick="switchTab('calendar')"><span class="stat-num purple" id="statEvents">0</span><span class="stat-label">Upcoming<br>Events</span></div>
+  <div class="stat"><span class="stat-num amber" id="statTodayBday">0</span><span class="stat-label">Today's<br>Birthday</span></div>
+  <div class="stat"><span class="stat-num wa" id="statMembers">0</span><span class="stat-label">Group<br>Members</span></div>
+</div>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('home')" id="tab-home"><span class="tab-dot" style="background:var(--wa)"></span>Home</button>
+  <button class="tab-btn" onclick="switchTab('birthdays')" id="tab-birthdays"><span class="tab-dot" style="background:var(--pink)"></span>Birthdays</button>
+  <button class="tab-btn" onclick="switchTab('calendar')" id="tab-calendar"><span class="tab-dot" style="background:var(--purple)"></span>Calendar</button>
+  <button class="tab-btn" onclick="switchTab('members')" id="tab-members"><span class="tab-dot" style="background:var(--amber)"></span>Members</button>
+  <button class="tab-btn" onclick="switchTab('share')" id="tab-share"><span class="tab-dot" style="background:var(--wa)"></span>Share to WA</button>
+</div>
+
+<!-- HOME TAB -->
+<div class="tab-content active" id="content-home">
+  <div id="todayBanner"></div>
+  <div class="dual-col">
+    <!-- UPCOMING BIRTHDAYS -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="panel-title-dot" style="background:var(--pink)"></span>Birthdays - Next 30 Days</div>
+        <button class="btn-add" onclick="switchTab('birthdays')">View All</button>
+      </div>
+      <div class="bday-list" id="homeBdayList">
+        <div class="empty">No upcoming birthdays</div>
+      </div>
+    </div>
+    <!-- UPCOMING EVENTS -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="panel-title-dot" style="background:var(--purple)"></span>Upcoming Events</div>
+        <button class="btn-add" onclick="switchTab('calendar')">View All</button>
+      </div>
+      <div id="homeEventList">
+        <div class="empty">No upcoming events</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BIRTHDAYS TAB -->
+<div class="tab-content" id="content-birthdays">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="panel-title-dot" style="background:var(--pink)"></span>Family Birthdays</div>
+      <div class="panel-actions">
+        <button class="btn-wa-sm" onclick="generateBdayShareMsg()">📤 Share Upcoming</button>
+        <button class="btn-add" id="bdayAddBtn" onclick="openModal('birthday')">+ Add Birthday</button>
+      </div>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterBdays('all',this)">All</button>
+      <button class="filter-tab" onclick="filterBdays('soon',this)">Next 30 Days</button>
+      <button class="filter-tab" onclick="filterBdays('today',this)">Today</button>
+    </div>
+    <div class="panel-scroll">
+      <div class="bday-list" id="bdayList"></div>
+      <div class="empty" id="bdayEmpty" style="display:none">No birthdays yet. Add the first one!</div>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR TAB -->
+<div class="tab-content" id="content-calendar">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="panel-title-dot" style="background:var(--purple)"></span>Family Calendar</div>
+      <div class="panel-actions">
+        <button class="btn-wa-sm" onclick="generateEventShareMsg()">📤 Share Events</button>
+        <button class="btn-add" id="calAddBtn" onclick="openModal('calendar')">+ Add Event</button>
+      </div>
+    </div>
+    <!-- MINI CALENDAR -->
+    <div class="cal-month-nav">
+      <button class="cal-nav-btn" onclick="changeCalMonth(-1)">&#8592; Prev</button>
+      <div class="cal-month-title" id="calMonthTitle"></div>
+      <button class="cal-nav-btn" onclick="changeCalMonth(1)">Next &#8594;</button>
+    </div>
+    <div class="cal-grid-header">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <!-- LIST VIEW -->
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterCal('upcoming',this)">Upcoming</button>
+      <button class="filter-tab" onclick="filterCal('all',this)">All</button>
+      <button class="filter-tab" onclick="filterCal('past',this)">Past</button>
+    </div>
+    <div id="calList"></div>
+    <div class="empty" id="calEmpty" style="display:none">No events yet</div>
+  </div>
+</div>
+
+<!-- MEMBERS TAB -->
+<div class="tab-content" id="content-members">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="panel-title-dot" style="background:var(--amber)"></span>Group Members</div>
+      <button class="btn-add" id="memberAddBtn" onclick="openModal('member')">+ Add Member</button>
+    </div>
+    <div class="announce-banner" id="adminNote">
+      <span class="announce-icon">🔐</span>
+      <span>Members with <strong>Admin</strong> access can add and edit birthdays, events, and other members. You switch your active identity using the top bar.</span>
+    </div>
+    <div class="members-grid" id="memberGrid">
+      <div class="empty">No members yet</div>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE TAB -->
+<div class="tab-content" id="content-share">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="panel-title-dot" style="background:var(--wa)"></span>WhatsApp Message Builder</div>
+    </div>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;line-height:1.6;">Generate a ready-to-paste WhatsApp message for the group. Copy it and paste it straight into the group chat.</p>
+    <div class="form-row" style="margin-bottom:14px;">
+      <div class="form-group">
+        <label class="form-label">Message Type</label>
+        <select class="form-select" id="shareType" onchange="buildShareMsg()">
+          <option value="monthly">Monthly Birthday Summary</option>
+          <option value="weekly">This Week's Birthdays</option>
+          <option value="today">Today's Birthdays</option>
+          <option value="events_month">This Month's Events</option>
+          <option value="events_week">Events This Week</option>
+          <option value="combined">Full Combo (Birthdays + Events)</option>
+          <option value="custom_bday">Custom Birthday Shoutout</option>
+        </select>
+      </div>
+      <div class="form-group" id="customBdayRow" style="display:none;">
+        <label class="form-label">Select Person</label>
+        <select class="form-select" id="customBdaySelect" onchange="buildShareMsg()"></select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label class="form-label">Tone / Emoji Style</label>
+      <select class="form-select" id="shareTone" onchange="buildShareMsg()">
+        <option value="warm">Warm Family (default)</option>
+        <option value="celebratory">Celebratory / Party</option>
+        <option value="minimal">Clean and minimal</option>
+      </select>
+    </div>
+    <button class="btn-wa" onclick="buildShareMsg()">Generate Message</button>
+    <div id="waPreviewContainer" style="display:none;">
+      <div class="wa-preview-label" style="margin-top:18px;">WhatsApp Preview</div>
+      <div class="wa-preview-box" id="waPreview"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn-wa" onclick="copyWaMsg()">Copy Message</button>
+        <button class="btn-add" onclick="document.getElementById('waPreviewContainer').style.display='none'">Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BIRTHDAY MODAL -->
+<div class="modal-overlay" id="birthdayModal">
+  <div class="modal">
+    <h3 id="birthdayModalTitle">Add Birthday</h3>
+    <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" id="bdayName" placeholder="e.g. Sbuda Khumalo"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Relation to Group</label>
+        <select class="form-select" id="bdayRelation">
+          <option value="Spouse">Spouse</option>
+          <option value="Son">Son</option>
+          <option value="Daughter">Daughter</option>
+          <option value="Parent">Parent</option>
+          <option value="Sibling">Sibling</option>
+          <option value="Cousin">Cousin</option>
+          <option value="Uncle/Aunt">Uncle/Aunt</option>
+          <option value="Grandparent">Grandparent</option>
+          <option value="Nephew/Niece">Nephew/Niece</option>
+          <option value="Extended Family">Extended Family</option>
+          <option value="Friend">Friend</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Added By</label>
+        <select class="form-select" id="bdayAddedBy"></select>
+      </div>
+    </div>
+    <div class="form-row-3">
+      <div class="form-group"><label class="form-label">Day</label><select class="form-select" id="bdayDay"></select></div>
+      <div class="form-group"><label class="form-label">Month</label>
+        <select class="form-select" id="bdayMonth">
+          <option value="01">January</option><option value="02">February</option><option value="03">March</option>
+          <option value="04">April</option><option value="05">May</option><option value="06">June</option>
+          <option value="07">July</option><option value="08">August</option><option value="09">September</option>
+          <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Year (optional)</label><select class="form-select" id="bdayYear"></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Note (optional)</label><input type="text" class="form-input" id="bdayNote" placeholder="e.g. Loves rugby, favourite colour is green"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('birthday')">Cancel</button>
+      <button class="btn-save" id="birthdaySaveBtn" onclick="saveBirthday()">Save Birthday</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR MODAL -->
+<div class="modal-overlay" id="calendarModal">
+  <div class="modal">
+    <h3 id="calendarModalTitle">Add Event</h3>
+    <div class="form-group"><label class="form-label">Event Name</label><input type="text" class="form-input" id="calTitle" placeholder="e.g. Family Ties Braai - Brakpan"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Date</label><input type="date" class="form-input" id="calDate"></div>
+      <div class="form-group"><label class="form-label">Type</label>
+        <select class="form-select" id="calType">
+          <option value="Family">Family</option>
+          <option value="Braai">Braai</option>
+          <option value="Birthday Party">Birthday Party</option>
+          <option value="Get-Together">Get-Together</option>
+          <option value="Sport">Sport</option>
+          <option value="School">School</option>
+          <option value="Cycling">Cycling</option>
+          <option value="Church">Church</option>
+          <option value="Appointment">Appointment</option>
+          <option value="Holiday">Holiday</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Added By</label>
+        <select class="form-select" id="calAddedBy"></select>
+      </div>
+      <div class="form-group"><label class="form-label">Emoji (optional)</label>
+        <input type="text" class="form-input" id="calEmoji" placeholder="e.g. 🔥 🎉 🚴" maxlength="5">
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes / Location (optional)</label><input type="text" class="form-input" id="calNote" placeholder="e.g. Zama's place, bring a chair"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('calendar')">Cancel</button>
+      <button class="btn-save" id="calendarSaveBtn" onclick="saveCalendar()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEMBER MODAL -->
+<div class="modal-overlay" id="memberModal">
+  <div class="modal">
+    <h3 id="memberModalTitle">Add Member</h3>
+    <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" id="memberName" placeholder="e.g. Veronica Khumalo"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Emoji / Avatar</label>
+        <input type="text" class="form-input" id="memberEmoji" placeholder="e.g. 👩 🧔 👴" maxlength="3" value="👤">
+      </div>
+      <div class="form-group"><label class="form-label">Role</label>
+        <select class="form-select" id="memberRole">
+          <option value="member">Member</option>
+          <option value="admin">Admin (can edit)</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('member')">Cancel</button>
+      <button class="btn-save" id="memberSaveBtn" onclick="saveMember()">Add Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h4>Confirm Delete</h4>
+    <p id="confirmMsg">Are you sure?</p>
+    <div class="confirm-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-confirm-del" onclick="executeDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- NEON CONFIG ----
+const NEON_CONNECTION_STRING = '%%NEON_CONNECTION_STRING%%';
+
+// ---- NEON INIT ----
+let sql = null;
+async function initNeon() {
+  if (sql) return;
+  const { neon } = await import('https://esm.sh/@neondatabase/serverless@0.10.4');
+  sql = neon(NEON_CONNECTION_STRING);
+}
+
+// ---- CONSTANTS ----
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_W = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+// ---- STATE ----
+let state = { birthdays: [], events: [], members: [] };
+let currentUser = null;
+let calViewYear = new Date().getFullYear();
+let calViewMonth = new Date().getMonth();
+let calFilter = 'upcoming';
+let bdayFilter = 'all';
+let editingId = { birthday: null, event: null, member: null };
+let deleteTarget = null;
+
+// ---- NEON LOAD ----
+async function loadState() {
+  await initNeon();
+  const [members, birthdays, events] = await Promise.all([
+    sql`SELECT * FROM members ORDER BY id`,
+    sql`SELECT * FROM birthdays ORDER BY id`,
+    sql`SELECT * FROM events ORDER BY id`
+  ]);
+  state.members = members.map(m => ({ id: m.id, name: m.name, emoji: m.emoji, role: m.role }));
+  state.birthdays = birthdays.map(b => ({ id: b.id, name: b.name, dob: b.dob, relation: b.relation, note: b.note || '', addedBy: b.added_by }));
+  state.events = events.map(e => ({ id: e.id, title: e.title, date: e.date, type: e.type, note: e.note || '', emoji: e.emoji || '', addedBy: e.added_by }));
+  if (!currentUser && state.members.length) currentUser = state.members[0].name;
+}
+
+function today(){ return new Date().toISOString().split('T')[0]; }
+function padZ(n){ return String(n).padStart(2,'0'); }
+
+// ---- DATE HELPERS ----
+function daysUntilBday(dob){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const parts = dob.split('-');
+  let next = new Date(today.getFullYear(), parseInt(parts[1])-1, parseInt(parts[2]));
+  if(next < today) next.setFullYear(today.getFullYear()+1);
+  return Math.round((next - today) / 86400000);
+}
+function bdayAge(dob){
+  const parts = dob.split('-');
+  if(!parts[0] || parts[0]==='0000') return null;
+  const today = new Date();
+  let age = today.getFullYear() - parseInt(parts[0]);
+  const hasBdayPassed = new Date(today.getFullYear(), parseInt(parts[1])-1, parseInt(parts[2])) <= today;
+  return hasBdayPassed ? age : age - 1;
+}
+function formatBdayDate(dob){
+  const parts = dob.split('-');
+  const d = parseInt(parts[2]);
+  const m = MONTHS_FULL[parseInt(parts[1])-1];
+  const y = parts[0] !== '0000' ? ` ${parts[0]}` : '';
+  return `${d} ${m}${y}`;
+}
+function daysUntil(dateStr){
+  const t = new Date(); t.setHours(0,0,0,0);
+  const d = new Date(dateStr); d.setHours(0,0,0,0);
+  return Math.round((d - t) / 86400000);
+}
+function formatDate(dateStr){
+  const d = new Date(dateStr);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ---- PERMISSION CHECK ----
+function isAdmin(){
+  const m = state.members.find(m=>m.name===currentUser);
+  return m && m.role === 'admin';
+}
+
+// ---- SWITCH TAB ----
+function switchTab(tab){
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('content-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='calendar') renderCalGrid();
+}
+
+// ---- RENDER WHO AM I ----
+function renderMemberPills(){
+  const el = document.getElementById('memberPills');
+  el.innerHTML = state.members.map(m=>`
+    <button class="member-pill${m.role==='admin'?' admin':''}${currentUser===m.name?' active':''}" onclick="setUser('${m.name}')">
+      ${m.emoji} ${m.name}${m.role==='admin'?'<span style="font-size:8px;margin-left:4px;color:var(--amber)">ADMIN</span>':''}
+    </button>
+  `).join('');
+}
+function setUser(name){
+  currentUser = name;
+  renderMemberPills();
+  renderAll();
+  showToast(`Switched to ${name}`);
+}
+
+// ---- RENDER STATS ----
+function updateStats(){
+  const t = today();
+  const soon = state.birthdays.filter(b=>daysUntilBday(b.dob)<=30);
+  const todayBdays = state.birthdays.filter(b=>daysUntilBday(b.dob)===0);
+  const upcomingEvents = state.events.filter(e=>e.date>=t);
+  document.getElementById('statBdays30').textContent = soon.length;
+  document.getElementById('statEvents').textContent = upcomingEvents.length;
+  document.getElementById('statTodayBday').textContent = todayBdays.length;
+  document.getElementById('statMembers').textContent = state.members.length;
+}
+
+// ---- BIRTHDAY RENDER ----
+function bdayCard(b, showActions=true){
+  const diff = daysUntilBday(b.dob);
+  const isToday = diff===0;
+  const isSoon = diff>0 && diff<=30;
+  const age = bdayAge(b.dob);
+  const ageStr = age!==null ? `Turns ${age+1}` : '';
+  const daysStr = isToday ? '🎂 TODAY!' : `${diff}d away`;
+  const cls = isToday ? 'today-bday' : isSoon ? 'upcoming-soon' : '';
+  const cntCls = isToday ? 'today-lbl' : '';
+  const canEdit = isAdmin();
+  return `<div class="bday-item ${cls}">
+    <div class="bday-countdown ${cntCls}">
+      <span class="days-num">${isToday?'🎂':diff}</span>
+      <span class="days-label">${isToday?'Today':'days'}</span>
+    </div>
+    <div class="bday-info">
+      <div class="bday-name">${b.name}</div>
+      <div class="bday-date-line">${formatBdayDate(b.dob)}</div>
+      ${ageStr?`<div class="bday-age">${ageStr}</div>`:''}
+    </div>
+    <span class="bday-relation">${b.relation}</span>
+    <span class="bday-added-by">by ${b.addedBy||'?'}</span>
+    ${showActions && canEdit ? `<div class="bday-actions">
+      <button class="btn-sm edit" onclick="openModal('birthday',${b.id})">✎</button>
+      <button class="btn-sm del" onclick="askDelete('birthday',${b.id},'${b.name}')">✕</button>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderBirthdays(){
+  const list = document.getElementById('bdayList');
+  const empty = document.getElementById('bdayEmpty');
+  let items = [...state.birthdays].sort((a,b)=>daysUntilBday(a.dob)-daysUntilBday(b.dob));
+  if(bdayFilter==='soon') items=items.filter(b=>daysUntilBday(b.dob)<=30);
+  if(bdayFilter==='today') items=items.filter(b=>daysUntilBday(b.dob)===0);
+  if(!items.length){ list.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  // Show add button only if admin
+  document.getElementById('bdayAddBtn').style.display = isAdmin() ? '' : 'none';
+  list.innerHTML = items.map(b=>bdayCard(b)).join('');
+}
+
+function filterBdays(f, el){
+  bdayFilter = f;
+  document.querySelectorAll('#content-birthdays .filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderBirthdays();
+}
+
+// ---- HOME RENDER ----
+function renderHome(){
+  // Today's birthdays banner
+  const todayBdays = state.birthdays.filter(b=>daysUntilBday(b.dob)===0);
+  const banner = document.getElementById('todayBanner');
+  if(todayBdays.length){
+    banner.innerHTML = `<div class="announce-banner" style="border-color:var(--pink);background:var(--pink-dim);color:var(--pink)">
+      <span class="announce-icon">🎂</span>
+      <span><strong>Today's Birthday${todayBdays.length>1?'s':''}:</strong> ${todayBdays.map(b=>b.name).join(', ')} - Send them a WA message!</span>
+    </div>`;
+  } else { banner.innerHTML=''; }
+
+  // Upcoming birthdays (next 30 days)
+  const homeBday = document.getElementById('homeBdayList');
+  const soon = [...state.birthdays].filter(b=>{ const d=daysUntilBday(b.dob); return d>=0&&d<=30; }).sort((a,b)=>daysUntilBday(a.dob)-daysUntilBday(b.dob));
+  homeBday.innerHTML = soon.length ? soon.slice(0,6).map(b=>bdayCard(b,false)).join('') : '<div class="empty">No birthdays in the next 30 days</div>';
+
+  // Upcoming events (next 60 days)
+  const t = today();
+  const homeEvent = document.getElementById('homeEventList');
+  const upcoming = [...state.events].filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  homeEvent.innerHTML = upcoming.length ? upcoming.map(e=>eventCard(e,false)).join('') : '<div class="empty">No upcoming events</div>';
+}
+
+// ---- CALENDAR RENDER ----
+function renderCalGrid(){
+  const grid = document.getElementById('calGrid');
+  const title = document.getElementById('calMonthTitle');
+  const y = calViewYear, m = calViewMonth;
+  title.textContent = `${MONTHS_FULL[m]} ${y}`;
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const daysInPrev = new Date(y, m, 0).getDate();
+  const t = today();
+  // Gather events/birthdays for this month
+  const monthPad = String(m+1).padStart(2,'0');
+  const monthEvents = state.events.filter(e=>e.date.startsWith(`${y}-${monthPad}`));
+  const monthBdays = state.birthdays.filter(b=>b.dob.slice(5,7)===monthPad);
+  let cells = '';
+  let total = firstDay + daysInMonth;
+  total = Math.ceil(total/7)*7;
+  for(let i=0;i<total;i++){
+    let day, isOther=false, dateStr='';
+    if(i<firstDay){ day=daysInPrev-firstDay+i+1; isOther=true; dateStr=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`; }
+    else if(i>=firstDay+daysInMonth){ day=i-firstDay-daysInMonth+1; isOther=true; dateStr=`${y}-${String(m+2).padStart(2,'0')}-${String(day).padStart(2,'0')}`; }
+    else{ day=i-firstDay+1; dateStr=`${y}-${monthPad}-${String(day).padStart(2,'0')}`; }
+    const isToday = dateStr===t && !isOther;
+    const dayEvents = monthEvents.filter(e=>e.date===dateStr);
+    const dayBdays = isOther ? [] : monthBdays.filter(b=>b.dob.slice(8,10)===String(day).padStart(2,'0'));
+    const hasE = dayEvents.length>0;
+    const hasB = dayBdays.length>0;
+    cells+=`<div class="cal-cell${isOther?' other-month':''}${isToday?' today-cell':''}${hasE?' has-event':''}${hasB?' has-bday':''}" title="${dateStr}">
+      <div class="cal-day-num">${day}</div>
+      <div class="cal-dot-row">
+        ${dayEvents.map(()=>'<div class="cal-dot event"></div>').join('')}
+        ${dayBdays.map(()=>'<div class="cal-dot bday"></div>').join('')}
+      </div>
+      ${dayEvents[0]?`<div class="cal-event-label">${dayEvents[0].emoji||''} ${dayEvents[0].title}</div>`:''}
+      ${dayBdays[0]?`<div class="cal-bday-label">🎂 ${dayBdays[0].name.split(' ')[0]}</div>`:''}
+    </div>`;
+  }
+  grid.innerHTML = cells;
+  renderCalList();
+}
+
+function changeCalMonth(dir){
+  calViewMonth += dir;
+  if(calViewMonth>11){ calViewMonth=0; calViewYear++; }
+  if(calViewMonth<0){ calViewMonth=11; calViewYear--; }
+  renderCalGrid();
+}
+
+function eventCard(e, showActions=true){
+  const d = new Date(e.date);
+  const diff = daysUntil(e.date);
+  const isPast = diff<0, isToday=diff===0, isSoon=diff>0&&diff<=7;
+  const dLabel = isPast?`${Math.abs(diff)}d ago`:isToday?'Today':`in ${diff}d`;
+  const canEdit = isAdmin();
+  return `<div class="cal-item${isToday?' cal-today':isSoon?' cal-soon':isPast?' ':''}" style="${isPast?'opacity:0.5':''}">
+    <div class="cal-date-block">
+      <div class="cal-day">${d.getDate()}</div>
+      <div class="cal-mon">${MONTHS[d.getMonth()]}</div>
+    </div>
+    <div class="cal-body">
+      <div class="cal-title">${e.emoji||''} ${e.title}</div>
+      <div class="cal-meta">
+        <span class="cal-type-tag">${e.type}</span>
+        <span class="days-away${isToday?' today':isSoon?' soon':''}">${dLabel}</span>
+        <span class="added-by-tag">by ${e.addedBy||'?'}</span>
+      </div>
+      ${e.note?`<div class="cal-note">${e.note}</div>`:''}
+    </div>
+    ${showActions && canEdit ? `<div style="display:flex;flex-direction:column;gap:3px">
+      <button class="btn-sm edit" onclick="openModal('calendar',${e.id})">✎</button>
+      <button class="btn-sm del" onclick="askDelete('event',${e.id},'${e.title.replace(/'/g,'')}')">✕</button>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderCalList(){
+  const list = document.getElementById('calList');
+  const empty = document.getElementById('calEmpty');
+  const t = today();
+  let items = [...state.events].sort((a,b)=>a.date.localeCompare(b.date));
+  if(calFilter==='upcoming') items=items.filter(i=>i.date>=t);
+  if(calFilter==='past') items=items.filter(i=>i.date<t);
+  // Also merge in birthdays as cal items
+  const bdayItems = state.birthdays.map(b=>{
+    const y = new Date().getFullYear();
+    const parts = b.dob.split('-');
+    let next = `${y}-${parts[1]}-${parts[2]}`;
+    if(next < t) next = `${y+1}-${parts[1]}-${parts[2]}`;
+    return { isBday:true, date:next, name:b.name, relation:b.relation };
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!items.length && (calFilter==='past')){ list.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  document.getElementById('calAddBtn').style.display = isAdmin() ? '' : 'none';
+  let html = '';
+  if(calFilter!=='past'){
+    const upcomingBdays = bdayItems.filter(b=>{ const d=daysUntil(b.date); return d>=0&&d<=60; });
+    if(upcomingBdays.length){
+      html += `<div class="upcoming-label">Birthdays (next 60 days)</div>`;
+      html += upcomingBdays.map(b=>`<div class="cal-item cal-bday-item">
+        <div class="cal-date-block"><div class="cal-day">${new Date(b.date).getDate()}</div><div class="cal-mon">${MONTHS[new Date(b.date).getMonth()]}</div></div>
+        <div class="cal-body"><div class="cal-title">🎂 ${b.name}'s Birthday</div>
+        <div class="cal-meta"><span class="cal-type-tag bday-tag">Birthday</span><span class="days-away${daysUntil(b.date)===0?' today':daysUntil(b.date)<=7?' soon':''}">${daysUntil(b.date)===0?'Today':'in '+daysUntil(b.date)+'d'}</span></div></div>
+      </div>`).join('');
+    }
+    if(items.length){
+      html += `<div class="upcoming-label" style="margin-top:10px;">Events</div>`;
+      html += items.map(e=>eventCard(e)).join('');
+    }
+    if(!items.length && !upcomingBdays.length){ list.innerHTML=''; empty.style.display='block'; return; }
+  } else {
+    html = items.map(e=>eventCard(e)).join('');
+  }
+  list.innerHTML = html;
+}
+
+function filterCal(f, el){
+  calFilter = f;
+  document.querySelectorAll('#content-calendar .filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderCalList();
+}
+
+// ---- MEMBER RENDER ----
+function renderMembers(){
+  const grid = document.getElementById('memberGrid');
+  if(!state.members.length){ grid.innerHTML='<div class="empty">No members yet</div>'; return; }
+  const canEdit = isAdmin();
+  grid.innerHTML = state.members.map(m=>`
+    <div class="member-card${m.role==='admin'?' admin-card':''}">
+      ${canEdit?`<div class="member-actions">
+        <button class="btn-sm edit" onclick="openModal('member',${m.id})">✎</button>
+        <button class="btn-sm del" onclick="askDelete('member',${m.id},'${m.name}')">✕</button>
+      </div>`:''}
+      <div class="member-avatar">${m.emoji||'👤'}</div>
+      <div class="member-name-row">
+        <div class="member-name">${m.name}</div>
+        ${m.role==='admin'?'<span class="admin-chip">Admin</span>':''}
+      </div>
+      ${currentUser===m.name?'<div style="font-family:var(--mono);font-size:9px;color:var(--accent);margin-top:4px;">ACTIVE SESSION</div>':''}
+    </div>
+  `).join('');
+  document.getElementById('memberAddBtn').style.display = canEdit ? '' : 'none';
+}
+
+// ---- MODAL OPEN/CLOSE ----
+function populateMemberSelects(){
+  ['bdayAddedBy','calAddedBy'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    const cur = el.value;
+    el.innerHTML = state.members.map(m=>`<option value="${m.name}"${m.name===currentUser?' selected':''}>${m.name}</option>`).join('');
+  });
+  const sel = document.getElementById('customBdaySelect');
+  if(sel) sel.innerHTML = state.birthdays.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+}
+function populateDayYearDropdowns(){
+  const dayEl = document.getElementById('bdayDay');
+  dayEl.innerHTML = Array.from({length:31},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`).join('');
+  const yearEl = document.getElementById('bdayYear');
+  const y = new Date().getFullYear();
+  yearEl.innerHTML = `<option value="0000">-- Unknown --</option>` + Array.from({length:100},(_,i)=>`<option value="${y-i}">${y-i}</option>`).join('');
+}
+
+function openModal(type, id=null){
+  if((type==='birthday'||type==='calendar'||type==='member') && !isAdmin()){
+    showToast('Only admins can add or edit. Switch your identity.'); return;
+  }
+  populateMemberSelects();
+  if(type==='birthday'){
+    populateDayYearDropdowns();
+    document.getElementById('birthdayModalTitle').textContent = id ? 'Edit Birthday' : 'Add Birthday';
+    editingId.birthday = id;
+    if(id){
+      const b = state.birthdays.find(x=>x.id===id);
+      if(b){
+        document.getElementById('bdayName').value = b.name;
+        document.getElementById('bdayRelation').value = b.relation;
+        document.getElementById('bdayAddedBy').value = b.addedBy;
+        document.getElementById('bdayNote').value = b.note||'';
+        const parts = b.dob.split('-');
+        document.getElementById('bdayYear').value = parts[0];
+        document.getElementById('bdayMonth').value = parts[1];
+        document.getElementById('bdayDay').value = parts[2];
+      }
+    } else {
+      document.getElementById('bdayName').value='';
+      document.getElementById('bdayNote').value='';
+    }
+    document.getElementById('birthdayModal').classList.add('open');
+  }
+  if(type==='calendar'){
+    document.getElementById('calendarModalTitle').textContent = id ? 'Edit Event' : 'Add Event';
+    editingId.event = id;
+    if(id){
+      const e = state.events.find(x=>x.id===id);
+      if(e){
+        document.getElementById('calTitle').value=e.title;
+        document.getElementById('calDate').value=e.date;
+        document.getElementById('calType').value=e.type;
+        document.getElementById('calNote').value=e.note||'';
+        document.getElementById('calEmoji').value=e.emoji||'';
+        document.getElementById('calAddedBy').value=e.addedBy||currentUser;
+      }
+    } else {
+      document.getElementById('calTitle').value='';
+      document.getElementById('calDate').value='';
+      document.getElementById('calNote').value='';
+      document.getElementById('calEmoji').value='';
+    }
+    document.getElementById('calendarModal').classList.add('open');
+  }
+  if(type==='member'){
+    document.getElementById('memberModalTitle').textContent = id ? 'Edit Member' : 'Add Member';
+    editingId.member = id;
+    if(id){
+      const m = state.members.find(x=>x.id===id);
+      if(m){
+        document.getElementById('memberName').value=m.name;
+        document.getElementById('memberEmoji').value=m.emoji||'👤';
+        document.getElementById('memberRole').value=m.role;
+      }
+    } else {
+      document.getElementById('memberName').value='';
+      document.getElementById('memberEmoji').value='👤';
+      document.getElementById('memberRole').value='member';
+    }
+    document.getElementById('memberModal').classList.add('open');
+  }
+}
+function closeModal(type){
+  if(type==='birthday') document.getElementById('birthdayModal').classList.remove('open');
+  if(type==='calendar') document.getElementById('calendarModal').classList.remove('open');
+  if(type==='member') document.getElementById('memberModal').classList.remove('open');
+}
+
+// ---- SAVE (async Neon writes) ----
+async function saveBirthday(){
+  const name = document.getElementById('bdayName').value.trim();
+  if(!name){ showToast('Name required'); return; }
+  const dob = `${document.getElementById('bdayYear').value}-${document.getElementById('bdayMonth').value}-${document.getElementById('bdayDay').value}`;
+  const relation = document.getElementById('bdayRelation').value;
+  const note = document.getElementById('bdayNote').value.trim();
+  const addedBy = document.getElementById('bdayAddedBy').value;
+  try {
+    if(editingId.birthday){
+      await sql`UPDATE birthdays SET name=${name}, dob=${dob}, relation=${relation}, note=${note}, added_by=${addedBy} WHERE id=${editingId.birthday}`;
+      state.birthdays = state.birthdays.map(b=>b.id===editingId.birthday?{id:editingId.birthday,name,dob,relation,note,addedBy}:b);
+    } else {
+      const rows = await sql`INSERT INTO birthdays (name,dob,relation,note,added_by) VALUES (${name},${dob},${relation},${note},${addedBy}) RETURNING id`;
+      state.birthdays.push({id:rows[0].id,name,dob,relation,note,addedBy});
+    }
+    closeModal('birthday'); renderAll(); showToast('Birthday saved');
+  } catch(e){ showToast('Save failed - check connection'); console.error(e); }
+}
+async function saveCalendar(){
+  const title = document.getElementById('calTitle').value.trim();
+  const date = document.getElementById('calDate').value;
+  if(!title||!date){ showToast('Title and date required'); return; }
+  const type = document.getElementById('calType').value;
+  const note = document.getElementById('calNote').value.trim();
+  const emoji = document.getElementById('calEmoji').value.trim();
+  const addedBy = document.getElementById('calAddedBy').value;
+  try {
+    if(editingId.event){
+      await sql`UPDATE events SET title=${title}, date=${date}, type=${type}, note=${note}, emoji=${emoji}, added_by=${addedBy} WHERE id=${editingId.event}`;
+      state.events = state.events.map(e=>e.id===editingId.event?{id:editingId.event,title,date,type,note,emoji,addedBy}:e);
+    } else {
+      const rows = await sql`INSERT INTO events (title,date,type,note,emoji,added_by) VALUES (${title},${date},${type},${note},${emoji},${addedBy}) RETURNING id`;
+      state.events.push({id:rows[0].id,title,date,type,note,emoji,addedBy});
+    }
+    closeModal('calendar'); renderAll(); showToast('Event saved');
+  } catch(e){ showToast('Save failed - check connection'); console.error(e); }
+}
+async function saveMember(){
+  const name = document.getElementById('memberName').value.trim();
+  if(!name){ showToast('Name required'); return; }
+  const emoji = document.getElementById('memberEmoji').value||'👤';
+  const role = document.getElementById('memberRole').value;
+  try {
+    if(editingId.member){
+      await sql`UPDATE members SET name=${name}, emoji=${emoji}, role=${role} WHERE id=${editingId.member}`;
+      state.members = state.members.map(m=>m.id===editingId.member?{id:editingId.member,name,emoji,role}:m);
+    } else {
+      const rows = await sql`INSERT INTO members (name,emoji,role) VALUES (${name},${emoji},${role}) RETURNING id`;
+      state.members.push({id:rows[0].id,name,emoji,role});
+    }
+    closeModal('member'); renderAll(); showToast('Member saved');
+  } catch(e){ showToast('Save failed - check connection'); console.error(e); }
+}
+
+// ---- DELETE ----
+function askDelete(type, id, label){
+  if(!isAdmin()){ showToast('Only admins can delete'); return; }
+  deleteTarget = { type, id };
+  document.getElementById('confirmMsg').textContent = `Delete "${label}"? This cannot be undone.`;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm(){ document.getElementById('confirmOverlay').classList.remove('open'); deleteTarget=null; }
+async function executeDelete(){
+  if(!deleteTarget) return;
+  const { type, id } = deleteTarget;
+  try {
+    if(type==='birthday'){
+      await sql`DELETE FROM birthdays WHERE id=${id}`;
+      state.birthdays = state.birthdays.filter(x=>x.id!==id);
+    }
+    if(type==='event'){
+      await sql`DELETE FROM events WHERE id=${id}`;
+      state.events = state.events.filter(x=>x.id!==id);
+    }
+    if(type==='member'){
+      const delName = state.members.find(m=>m.id===id)?.name;
+      await sql`DELETE FROM members WHERE id=${id}`;
+      state.members = state.members.filter(x=>x.id!==id);
+      if(currentUser===delName && state.members.length) currentUser=state.members[0].name;
+    }
+    closeConfirm(); renderAll(); showToast('Deleted');
+  } catch(e){ showToast('Delete failed - check connection'); console.error(e); }
+}
+
+// ---- WHATSAPP MESSAGE BUILDER ----
+const EMOJIS = {
+  warm:   { bday:'🎂', star:'⭐', heart:'💛', party:'🎉', cal:'📅', fire:'🔥', wave:'👋', family:'👨‍👩‍👧‍👦' },
+  celebratory: { bday:'🎂', star:'🌟', heart:'💖', party:'🥳', cal:'🗓', fire:'🔥', wave:'🙌', family:'🎊' },
+  minimal: { bday:'', star:'', heart:'', party:'', cal:'', fire:'', wave:'', family:'' }
+};
+
+function buildShareMsg(){
+  const type = document.getElementById('shareType').value;
+  const tone = document.getElementById('shareTone').value;
+  const e = EMOJIS[tone];
+  const t = today();
+  const now = new Date();
+  document.getElementById('customBdayRow').style.display = type==='custom_bday' ? '' : 'none';
+  let msg = '';
+  const divider = tone==='minimal' ? '\n---\n' : '\n' + '─'.repeat(28) + '\n';
+
+  if(type==='monthly'){
+    const m = now.getMonth(), y = now.getFullYear();
+    const monthBdays = state.birthdays.filter(b=>parseInt(b.dob.slice(5,7))-1===m).sort((a,b)=>parseInt(a.dob.slice(8,10))-parseInt(b.dob.slice(8,10)));
+    if(!monthBdays.length){ showToast('No birthdays this month'); return; }
+    msg = `${e.family} *Family Ties Group*\n${e.party} *${MONTHS_FULL[m]} Birthdays* ${e.party}\n${divider}`;
+    monthBdays.forEach(b=>{
+      const age = bdayAge(b.dob);
+      msg += `${e.bday} *${b.name}* - ${parseInt(b.dob.slice(8,10))} ${MONTHS_FULL[m]}${age?` (turns ${age+1})`:''}  [${b.relation}]\n`;
+    });
+    msg += `${divider}${e.heart} Remember to wish them on the day!`;
+  }
+  else if(type==='weekly'){
+    const weekBdays = state.birthdays.filter(b=>{ const d=daysUntilBday(b.dob); return d>=0&&d<=7; }).sort((a,b)=>daysUntilBday(a.dob)-daysUntilBday(b.dob));
+    if(!weekBdays.length){ showToast('No birthdays in the next 7 days'); return; }
+    msg = `${e.family} *Family Ties*\n${e.star} *Birthdays This Week* ${e.star}\n${divider}`;
+    weekBdays.forEach(b=>{
+      const diff = daysUntilBday(b.dob);
+      const age = bdayAge(b.dob);
+      msg += `${e.bday} *${b.name}* - ${diff===0?'TODAY':diff===1?'Tomorrow':`in ${diff} days`}${age?` (turns ${age+1})`:''}  [${b.relation}]\n`;
+    });
+    msg += `${divider}${e.heart} Let's make them feel special!`;
+  }
+  else if(type==='today'){
+    const todayBdays = state.birthdays.filter(b=>daysUntilBday(b.dob)===0);
+    if(!todayBdays.length){ showToast('No birthdays today'); return; }
+    msg = `${e.party} *HAPPY BIRTHDAY!* ${e.party}\n${divider}`;
+    todayBdays.forEach(b=>{
+      const age = bdayAge(b.dob);
+      msg += `${e.bday} *${b.name}*${age?` is turning ${age+1} today!`:' - wishing you a wonderful day!'}\n`;
+    });
+    msg += `\n${e.heart} From the Family Ties Group - we love you! ${e.fire}`;
+  }
+  else if(type==='events_month'){
+    const m = now.getMonth(), y = now.getFullYear();
+    const mPad = String(m+1).padStart(2,'0');
+    const evts = state.events.filter(ev=>ev.date.startsWith(`${y}-${mPad}`)).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!evts.length){ showToast('No events this month'); return; }
+    msg = `${e.family} *Family Ties Group*\n${e.cal} *Events - ${MONTHS_FULL[m]} ${y}* ${e.cal}\n${divider}`;
+    evts.forEach(ev=>{
+      const d = new Date(ev.date);
+      msg += `${ev.emoji||e.star} *${ev.title}*\n   ${d.getDate()} ${MONTHS_FULL[d.getMonth()]} ${y} - ${ev.type}${ev.note?'\n   '+ev.note:''}\n\n`;
+    });
+    msg = msg.trim();
+  }
+  else if(type==='events_week'){
+    const weekEvts = state.events.filter(ev=>{ const d=daysUntil(ev.date); return d>=0&&d<=7; }).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!weekEvts.length){ showToast('No events in the next 7 days'); return; }
+    msg = `${e.family} *Family Ties*\n${e.cal} *Events This Week* ${e.cal}\n${divider}`;
+    weekEvts.forEach(ev=>{
+      const diff = daysUntil(ev.date);
+      msg += `${ev.emoji||e.star} *${ev.title}* - ${diff===0?'TODAY':diff===1?'Tomorrow':`in ${diff} days`}\n   ${ev.type}${ev.note?'\n   '+ev.note:''}\n\n`;
+    });
+    msg = msg.trim();
+  }
+  else if(type==='combined'){
+    const weekBdays = state.birthdays.filter(b=>{ const d=daysUntilBday(b.dob); return d>=0&&d<=7; }).sort((a,b)=>daysUntilBday(a.dob)-daysUntilBday(b.dob));
+    const weekEvts = state.events.filter(ev=>{ const d=daysUntil(ev.date); return d>=0&&d<=7; }).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!weekBdays.length&&!weekEvts.length){ showToast('Nothing in the next 7 days'); return; }
+    msg = `${e.family} *Family Ties - Week Ahead* ${e.party}\n${divider}`;
+    if(weekBdays.length){
+      msg += `${e.bday} *Birthdays*\n`;
+      weekBdays.forEach(b=>{ const diff=daysUntilBday(b.dob); msg+=`  - ${b.name}: ${diff===0?'TODAY':diff===1?'Tomorrow':`in ${diff}d`}\n`; });
+      msg += '\n';
+    }
+    if(weekEvts.length){
+      msg += `${e.cal} *Events*\n`;
+      weekEvts.forEach(ev=>{ const diff=daysUntil(ev.date); msg+=`  - ${ev.emoji||''} ${ev.title}: ${diff===0?'TODAY':diff===1?'Tomorrow':`in ${diff}d`}${ev.note?'\n    '+ev.note:''}\n`; });
+    }
+    msg = msg.trim() + `\n${divider}${e.heart} Have a great week, family!`;
+  }
+  else if(type==='custom_bday'){
+    const selId = parseInt(document.getElementById('customBdaySelect').value);
+    const b = state.birthdays.find(x=>x.id===selId);
+    if(!b){ showToast('Select a person'); return; }
+    const diff = daysUntilBday(b.dob);
+    const age = bdayAge(b.dob);
+    if(diff===0){
+      msg = `${e.party} *HAPPY BIRTHDAY ${b.name.toUpperCase()}!* ${e.party}\n\n${e.bday} Wishing you a wonderful day filled with joy and love!\n${age?`${e.star} You are turning ${age+1} - what an amazing milestone!\n`:''}\n${e.heart} With love from the Family Ties ${e.fire}`;
+    } else {
+      msg = `${e.family} *Heads up, Family Ties!*\n\n${e.bday} *${b.name}*'s birthday is coming up in *${diff} day${diff!==1?'s':''}*!\n   ${formatBdayDate(b.dob)}${age?` - turning ${age+1}`:''}  [${b.relation}]\n\n${e.heart} Don't forget to send them love on the day!`;
+    }
+  }
+  document.getElementById('waPreview').textContent = msg;
+  document.getElementById('waPreviewContainer').style.display = 'block';
+}
+
+function copyWaMsg(){
+  const txt = document.getElementById('waPreview').textContent;
+  if(!txt) return;
+  navigator.clipboard.writeText(txt).then(()=>showToast('Copied to clipboard - paste into WhatsApp!')).catch(()=>{
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('Copied!');
+  });
+}
+
+function generateBdayShareMsg(){
+  switchTab('share');
+  document.getElementById('shareType').value = 'weekly';
+  buildShareMsg();
+}
+function generateEventShareMsg(){
+  switchTab('share');
+  document.getElementById('shareType').value = 'events_week';
+  buildShareMsg();
+}
+
+// ---- EXPORT / IMPORT ----
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`FamilyTiesHub_${today()}.json`; a.click();
+  showToast('Exported!');
+}
+function importData(event){
+  const file = event.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async e=>{
+    try{
+      if(!isAdmin()){ showToast('Only admins can import data'); return; }
+      const d = JSON.parse(e.target.result);
+      await sql`DELETE FROM birthdays`;
+      await sql`DELETE FROM events`;
+      if(d.birthdays?.length){
+        for(const b of d.birthdays){
+          await sql`INSERT INTO birthdays (name,dob,relation,note,added_by) VALUES (${b.name},${b.dob},${b.relation||'Other'},${b.note||''},${b.addedBy||'Zama'})`;
+        }
+      }
+      if(d.events?.length){
+        for(const ev of d.events){
+          await sql`INSERT INTO events (title,date,type,note,emoji,added_by) VALUES (${ev.title},${ev.date},${ev.type||'Family'},${ev.note||''},${ev.emoji||''},${ev.addedBy||'Zama'})`;
+        }
+      }
+      await loadState(); renderAll(); showToast('Imported successfully');
+    } catch(err){ showToast('Import failed - check the file'); console.error(err); }
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+// ---- HEADER DATE ----
+function setHeaderDate(){
+  const now = new Date();
+  document.getElementById('headerDate').textContent = `${DAYS_W[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+}
+
+// ---- TOAST ----
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+// ---- RENDER ALL ----
+function renderAll(){
+  renderMemberPills();
+  renderBirthdays();
+  renderCalList();
+  renderCalGrid();
+  renderMembers();
+  renderHome();
+  updateStats();
+}
+
+// ---- INIT ----
+async function init(){
+  setHeaderDate();
+  try {
+    await loadState();
+  } catch(err){
+    console.error('Neon load failed:', err);
+    showToast('Connection error - please refresh');
+  }
+  document.getElementById('loadingOverlay').style.display = 'none';
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
